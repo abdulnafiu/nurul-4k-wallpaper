@@ -273,7 +273,7 @@ document.getElementById("filters").addEventListener("click",e=>{
  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===e.target));render();
 });
 document.getElementById("search").addEventListener("input",render);
-const PAYSTACK_PUBLIC_KEY=""; // owner: paste pk_live_... public key here (never the secret key)
+const PAYSTACK_PUBLIC_KEY="pk_test_a958f8ae4fe897327d0ccfb5bdeda150fe7f1eed"; // owner: paste pk_live_... public key here (never the secret key)
 const PLANS={monthly:{amount:500000,label:"Premium Monthly"},yearly:{amount:4000000,label:"Premium Yearly"}};
 function isPremium(){return localStorage.getItem("nurul-premium")==="yes"}
 function payPremium(plan){
