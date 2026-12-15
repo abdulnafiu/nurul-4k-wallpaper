@@ -76,6 +76,7 @@ footer .logo{margin-bottom:10px}
 .toast.show{transform:translateX(-50%)}
 @media(max-width:640px){.navlinks a{display:none}.hero{padding-top:56px}}
 </style>
+<script src="https://js.paystack.co/v1/inline.js"></script>
 </head>
 <body>
 <nav>
@@ -123,16 +124,16 @@ footer .logo{margin-bottom:10px}
   <div class="sec-head" style="justify-content:center;text-align:center"><div><h2>Simple, honest pricing</h2><p>Start free. Upgrade when you're ready.</p></div></div>
   <div class="pricing">
     <div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>Free wallpaper downloads</li><li>HD quality</li><li>New free pieces weekly</li></ul><a class="btn ghost" href="#gallery">Start free</a></div>
-    <div class="plan hot"><h3>Premium Monthly</h3><div class="price">$6<small>/month</small></div><ul><li>Every Premium 4K wallpaper</li><li>True 4K originals</li><li>Exclusive collections</li><li>Cancel anytime</li></ul><button class="btn" onclick="joinWaitlist('Premium Monthly')">Join premium waitlist</button></div>
-    <div class="plan"><h3>Premium Yearly</h3><div class="price">$48<small>/year</small></div><ul><li>Everything in Monthly</li><li>Save 33% — best value</li><li>Ramadan &amp; Eid exclusives</li></ul><button class="btn" onclick="joinWaitlist('Premium Yearly')">Join premium waitlist</button></div>
+    <div class="plan hot"><h3>Premium Monthly</h3><div class="price">₦5,000<small>/month</small></div><ul><li>Every Premium 4K wallpaper</li><li>True 4K originals</li><li>Exclusive collections</li><li>Cancel anytime</li></ul><button class="btn" onclick="payPremium('monthly')">Pay with Paystack</button></div>
+    <div class="plan"><h3>Premium Yearly</h3><div class="price">₦40,000<small>/year</small></div><ul><li>Everything in Monthly</li><li>Save 33% — best value</li><li>Ramadan &amp; Eid exclusives</li></ul><button class="btn" onclick="payPremium('yearly')">Pay with Paystack</button></div>
   </div>
 </section>
 
 <section>
   <div class="waitlist" id="waitlist">
-    <h2>Premium is launching soon</h2>
-    <p>Payments are being connected. Leave your email and you'll be first to unlock the full 4K collection — early members get a launch gift.</p>
-    <form onsubmit="return saveEmail(event)"><input id="email" type="email" required placeholder="Your email address"><button class="btn" type="submit">Notify me</button></form>
+    <h2>Unlock Premium 4K</h2>
+    <p>Pay securely with card, bank transfer or USSD through Paystack. Enter your email, choose a plan above, and every Premium 4K wallpaper unlocks instantly.</p>
+    <form onsubmit="return saveEmail(event)"><input id="email" type="email" required placeholder="Your email address"><button class="btn" type="submit">Save my email</button></form>
   </div>
 </section>
 
@@ -141,7 +142,7 @@ footer .logo{margin-bottom:10px}
   <div class="faq">
     <details><summary>Are the free wallpapers really free?</summary><p>Yes. Every wallpaper marked FREE downloads instantly, no account and no payment.</p></details>
     <details><summary>What do I get with Premium 4K?</summary><p>The full locked collection in true 4K original quality, exclusive Ramadan and calligraphy drops, and crops for phone, tablet and desktop.</p></details>
-    <details><summary>How will I pay?</summary><p>Card and local payment options are being connected now. Join the waitlist above and we'll email you the moment checkout opens.</p></details>
+    <details><summary>How will I pay?</summary><p>Securely through Paystack — card, bank transfer or USSD. Your premium wallpapers unlock immediately after payment.</p></details>
     <details><summary>Can I use wallpapers on all my devices?</summary><p>Yes — once downloaded, your wallpapers are yours to use on your phone, tablet and computer.</p></details>
   </div>
 </section>
@@ -228,12 +229,12 @@ function render(){
     <div class="imgwrap"><img loading="lazy" src="${w.src||IMGS[w.img]}" alt="${w.title}">
       <span class="badge ${w.tier}">${w.tier==="free"?"FREE":"PREMIUM 4K"}</span>
       <button class="heart ${favs.includes(w.id)?"on":""}" onclick="fav(${w.id})" aria-label="Favorite">♥</button>
-      ${w.tier==="premium"?'<div class="lock"><span class="big">🔒</span><span>Premium 4K</span></div>':""}
+      ${w.tier==="premium"&&!isPremium()?'<div class="lock"><span class="big">🔒</span><span>Premium 4K</span></div>':""}
     </div>
     <div class="body"><h3>${w.title}</h3><p class="meta">${w.cat} · ${w.tier==="free"?"HD download":"4K original"}</p>
-    ${w.tier==="free"
-      ?`<a class="btn" href="${w.src||IMGS[w.img]}" download="nurul-${w.id}.jpg">Download free</a>`
-      :`<button class="btn" onclick="joinWaitlist('${w.title}')">Unlock Premium 4K</button>`}
+    ${w.tier==="free"||isPremium()
+      ?`<a class="btn" href="${w.src||IMGS[w.img]}" download="nurul-${w.id}.jpg">${w.tier==="free"?"Download free":"Download Premium 4K"}</a>`
+      :`<button class="btn" onclick="payPremium('monthly')">Unlock Premium 4K</button>`}
     </div>
   </article>`).join("")||'<p style="color:var(--muted)">Nothing here yet — try another search or tap ♥ on a wallpaper.</p>';
 }
@@ -243,6 +244,19 @@ document.getElementById("filters").addEventListener("click",e=>{
  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===e.target));render();
 });
 document.getElementById("search").addEventListener("input",render);
+const PAYSTACK_PUBLIC_KEY=""; // owner: paste pk_live_... public key here (never the secret key)
+const PLANS={monthly:{amount:500000,label:"Premium Monthly"},yearly:{amount:4000000,label:"Premium Yearly"}};
+function isPremium(){return localStorage.getItem("nurul-premium")==="yes"}
+function payPremium(plan){
+ const email=(document.getElementById("email").value||"").trim();
+ if(!PAYSTACK_PUBLIC_KEY){toast("Payments are being connected — save your email below and we will notify you");document.getElementById("waitlist").scrollIntoView({behavior:"smooth"});return}
+ if(!email||!email.includes("@")){toast("Enter your email below first, then tap Pay");document.getElementById("waitlist").scrollIntoView({behavior:"smooth"});document.getElementById("email").focus();return}
+ const p=PLANS[plan];
+ const handler=PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:email,amount:p.amount,currency:"NGN",ref:"nurul-"+Date.now(),
+  callback:function(r){localStorage.setItem("nurul-premium","yes");localStorage.setItem("nurul-premium-ref",r.reference);toast("Welcome to Nurul Premium ✦ Every 4K wallpaper is unlocked");render();document.getElementById("gallery").scrollIntoView({behavior:"smooth"})},
+  onClose:function(){toast("Payment window closed — no charge was made")}});
+ handler.openIframe();
+}
 function joinWaitlist(what){toast("Premium launching soon — join the waitlist to unlock "+what);document.getElementById("waitlist").scrollIntoView({behavior:"smooth"})}
 function saveEmail(e){e.preventDefault();const em=document.getElementById("email").value;
  let list=JSON.parse(localStorage.getItem("nurul-waitlist")||"[]");list.push(em);localStorage.setItem("nurul-waitlist",JSON.stringify(list));
