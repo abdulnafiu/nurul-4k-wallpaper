@@ -196,6 +196,12 @@ html[data-theme="dark"] footer{color:#a9c8bc}
   <div class="dots" id="dots"></div>
 </header>
 <section class="page" data-page="home">
+  <div id="todayBanner" style="background:linear-gradient(135deg,#0a8a5f,#065f46);color:#fff;border-radius:22px;padding:22px 26px;margin-bottom:34px;box-shadow:0 18px 40px rgba(6,95,70,.28)">
+    <div id="todayKicker" style="font-size:12px;font-weight:800;letter-spacing:2px;opacity:.85">TODAY</div>
+    <div id="todayTitle" style="font-size:clamp(24px,4vw,36px);font-weight:800;letter-spacing:-.5px;margin:4px 0">Assalamu alaikum</div>
+    <div id="todaySub" style="opacity:.92">Beautiful Islamic wallpapers for your phone.</div>
+    <div id="trendChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"></div>
+  </div>
   <div class="sec-head"><div><h2>New this week ✨</h2><p id="newDate">Fresh wallpapers just added — updated weekly.</p></div></div>
   <div class="grid" id="newest" style="margin-bottom:44px"></div>
   <div class="sec-head"><div><h2>Collections</h2><p>Choose a collection, or browse featured wallpapers below.</p></div></div>
@@ -442,6 +448,19 @@ function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setIt
 setTheme(localStorage.getItem("nurul-theme-v2")||"light");
 document.getElementById("featured").innerHTML=DATA.slice(0,8).map(cardHTML).join("");
 document.getElementById("newest").innerHTML=DATA.slice(-4).reverse().map(w=>cardHTML(w).replace('class="badge','class="badge newbadge" style="background:#0a8a5f;color:#fff">NEW · <span class="badge')).join("");
+const now=new Date(),day=now.getDay(),hr=now.getHours();
+const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+let tt="Assalamu alaikum",ts="Beautiful Islamic wallpapers for your phone.",trends=["Kaaba","Madinah","Calligraphy","Ramadan","Mosques"];
+if(day===5){tt="Jumu'ah Mubarak 🤲";ts="May Allah bless your Friday. Fresh Jumu'ah wallpapers below.";trends=["Jumu'ah","Madinah","Kaaba","Calligraphy","Mosques"];}
+else if(day===4&&hr>=16){tt="Jumu'ah tomorrow 🌙";ts="Prepare your Friday: new Jumu'ah wallpapers and greetings are ready.";trends=["Jumu'ah","Madinah","Arabic Names","Kaaba","Jerusalem"];}
+else if(day===4){tt="Thursday blessings";ts="Tomorrow is Jumu'ah — get your Friday wallpaper ready.";trends=["Jumu'ah","Madinah","Calligraphy","Cities"];}
+else if(day===1){tt="New week, new wallpapers ✨";ts="Fresh wallpapers were just added for this week.";trends=["New","Kaaba","Jerusalem","Cities","Geometry"];}
+else if(day===0||day===6){tt="Weekend reflections";ts="Slow down with calm mosque and nature wallpapers.";trends=["Nature","Mosques","Geometry","Madinah"];}
+document.getElementById("todayKicker").textContent="TODAY · "+days[day].toUpperCase()+" · "+now.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();
+document.getElementById("todayTitle").textContent=tt;
+document.getElementById("todaySub").textContent=ts;
+document.getElementById("trendChips").innerHTML='<span style="font-weight:800;font-size:13px;align-self:center">Trending:</span>'+trends.map(t=>'<button onclick="trendGo(\''+t+'\')" style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer">'+t+'</button>').join("");
+window.trendGo=function(t){const map={"Jumu'ah":"Madinah","Kaaba":"Makkah","New":"All"};menuCat(map[t]||t);};
 document.getElementById("newDate").textContent="Fresh wallpapers added "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+" — updated weekly.";
 showPage("home");
 btn.onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
