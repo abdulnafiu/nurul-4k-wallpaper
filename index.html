@@ -196,6 +196,8 @@ html[data-theme="dark"] footer{color:#a9c8bc}
   <div class="dots" id="dots"></div>
 </header>
 <section class="page" data-page="home">
+  <div class="sec-head"><div><h2>New this week ✨</h2><p id="newDate">Fresh wallpapers just added — updated weekly.</p></div></div>
+  <div class="grid" id="newest" style="margin-bottom:44px"></div>
   <div class="sec-head"><div><h2>Collections</h2><p>Choose a collection, or browse featured wallpapers below.</p></div></div>
   <div class="filters" style="margin-bottom:28px">
     <button class="chip" onclick="menuCat('Makkah')">Makkah</button>
@@ -439,6 +441,8 @@ const btn=document.getElementById("themeBtn");
 function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("nurul-theme-v2",t);btn.querySelector(".neon-knob").textContent=t==="dark"?"☾":"☀"}
 setTheme(localStorage.getItem("nurul-theme-v2")||"light");
 document.getElementById("featured").innerHTML=DATA.slice(0,8).map(cardHTML).join("");
+document.getElementById("newest").innerHTML=DATA.slice(-4).reverse().map(w=>cardHTML(w).replace('class="badge','class="badge newbadge" style="background:#0a8a5f;color:#fff">NEW · <span class="badge')).join("");
+document.getElementById("newDate").textContent="Fresh wallpapers added "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+" — updated weekly.";
 showPage("home");
 btn.onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 render();
